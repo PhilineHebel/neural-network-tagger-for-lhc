@@ -25,7 +25,7 @@ Learn more about the data source here: https://opendata.atlas.cern/
 - `jets.csv` — **ATLAS Open Data** (flattened; leading lepton + large-R jets).
 - `pythia.csv` — **MC** in the same format plus `v_true` (truth label for large-R jets).
 - `requirements.txt` — minimal Python deps (numpy, matplotlib, torch, etc.).
-- `aux/` *(optional, not required for the assignment)*  
+- `extras/` *(optional, not required for the assignment)*  
   - `main213.cc` — PYTHIA generator used to produce `pythia.csv`.  
   - `skimevents.py` — ROOT→CSV skimmer for the open data format.
 
