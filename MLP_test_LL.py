@@ -76,7 +76,7 @@ class MC_EventData(torch.utils.data.Dataset):
 # Create the training data as a DataLoader Object
 
 mc_event_data = MC_EventData(X_train_scaled, Y_train)
-train_data = torch.utils.data.DataLoader(mc_event_data, batch_size=100, shuffle=True)   # shuffle every epoch? 
+train_data = torch.utils.data.DataLoader(mc_event_data, batch_size=100)   
 
 mc_event_val_data = MC_EventData(X_val_scaled, Y_val)
 val_data = torch.utils.data.DataLoader(mc_event_val_data, batch_size=100)   
@@ -106,13 +106,13 @@ print("Number of trainable parameters:", sum(p.numel()
 
 # Define Loss Function and Optimizer
 loss_function = nn.BCEWithLogitsLoss()                                           # Mean-squared error
-optimizer = torch.optim.SGD(model.parameters(), lr=1e-1, momentum=0.9)  # Stochastic gradient descent
+optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9)  # Stochastic gradient descent
 
 
 #--------------------- Initialize -----------------------------------
 
 # Fix the number of epocs to run
-epochs = 300      # how to set this number
+epochs = 500      # how to set this number
 
 # Set the model random seed for reproducible results
 torch.manual_seed(42)
@@ -153,13 +153,13 @@ for epoch in range(epochs):
     for i, (inputs, targets) in enumerate(train_data):
         optimizer.zero_grad()
         predictions = model(inputs.float())
+        pred_class = (predictions.squeeze(1) > 0)
         loss = loss_function(predictions, targets.unsqueeze(1).float())
         loss.backward()
         optimizer.step()
 
         running_loss_train += loss.item()
-        num_correct_train += torch.eq(predictions.squeeze(1).round().bool(),
-                                targets.bool()).sum()
+        num_correct_train += (pred_class == targets.bool()).sum().item()
         total_samples_train += targets.size(0)
 
     losses_train[epoch] = running_loss_train/len(train_data)
@@ -172,10 +172,10 @@ for epoch in range(epochs):
     with torch.no_grad():    # needed to prevent gradient calc. for more speed / less memory needed for the eval mode 
         for i, (inputs, targets) in enumerate(val_data):
             predictions = model(inputs.float())
+            pred_class = (predictions.squeeze(1) > 0)
             loss = loss_function(predictions, targets.unsqueeze(1).float())
             running_loss_val += loss.item()
-            num_correct_val += torch.eq(predictions.squeeze(1).round().bool(),
-                                targets.bool()).sum()
+            num_correct_val += (pred_class == targets.bool()).sum().item()
             total_samples_val += targets.size(0)
 
         loss_epoch = running_loss_val/len(val_data)
@@ -190,7 +190,7 @@ for epoch in range(epochs):
         
         accuracies_val[epoch] = num_correct_val/total_samples_val
 
-        if epochs_w_o_improvement >= 1000:    
+        if epochs_w_o_improvement >= 30:    
             print(f'Early stopping at epoch {epoch}.')
             break_point = epoch 
             break
@@ -203,7 +203,9 @@ model.load_state_dict(best_epoch)         # we want to set the state to the one 
 # How do we know if we trained for long enough?
 fig, (ax1, ax2) = plt.subplots(1,2)
 ax1.plot(range(break_point), losses_val[:break_point], label="Loss")
+ax1.plot(range(break_point), losses_train[:break_point], label="Loss train")
 ax2.plot(range(break_point), accuracies_val[:break_point], label="Accuracy")
+ax2.plot(range(break_point), accuracies_train[:break_point], label="Accuracy train")
 ax1.set_xlabel("Epoch")
 ax1.set_ylabel("BCE with logits Loss")
 ax2.set_ylabel("Accuracy")
