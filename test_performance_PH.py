@@ -62,7 +62,7 @@ def plot_ROC():
     ax.legend()
     ax.grid()
 
-    fname = f"plots/ROC_{epochs}epochs.png"
+    fname = f"plots/ROC_{epochs}epochs_new.png"
     fig.savefig(fname)
     print("saved", fname)
 
@@ -91,7 +91,7 @@ t = s_sorted
 # Class prevalence = expected purity for random scores (baseline)
 prevalence = y_true.mean()
 
-def purity_vs_thr():
+def plot_purity_vs_thr():
     fig, ax = plt.subplots(figsize=(5,4))
     ax.step(t, purity, where="pre", label="purity S/(S+B)")
     ax.scatter(t, purity, s=18)
@@ -107,16 +107,52 @@ def purity_vs_thr():
     ax.grid(True)
     ax.legend() 
 
-    fname = f"plots/Purity_vs_thr_{epochs}epochs.png"
+    fname = f"plots/Purity_vs_thr_{epochs}epochs_new.png"
     fig.savefig(fname)
     print("saved", fname)
 
-#purity_vs_thr()
+# --------------------
+# TPR (Epsylon_S)
+# -------------------
+S0 = 0
+for e in MC_events:
+    j = e.leading_jet()
+    if j is None: 
+        continue
+    S0 += int(j.truth)
 
-#-----> thr = 0.8 - 0.85
-thr = 0.01
-print(purity[int(thr*len(purity))-1])
-#print(purity)
+
+epsylon_S = [i/S0 for i in tp] 
+
+def plot_epyslon_S():
+    fig, ax = plt.subplots(figsize=(5,4))
+    ax.scatter(t, epsylon_S, s=18)
+    ax.set_xlim(0,1)
+    ax.set_xlabel(r"$t$  (predict positive if score $>= t$)")
+    ax.set_ylabel(r"TRP, Epsylon_S")
+    ax.grid(True)
+
+    fname = f"plots/TRP_vs_thr_new.png"
+    fig.savefig(fname)
+    print("saved", fname)
+
+#plot_purity_vs_thr()
+#plot_epyslon_S()
+#-----> thr = 0.6
+thr_selected = []
+
+for i,e in enumerate(epsylon_S):
+    if e >= 0.3:
+        thr_selected.append(t[i])
+# thr_selected[0] greatest threshold for which TPR >=30%, purity increases with threshold 
+
+index = np.where(t == thr_selected[0])[0][0] #extracts first index where t = thr_selected[0]
+print(f"Purity with nn: {purity[index]}")
+
+# ----------------->
+# Purity with nn: 0.5713418336369156
+#Baseline purity (no cuts) = 0.476  with S0=3135, B0=3447
+#MC (cuts): purity S/(S+B) = 0.526  with S=1735, B=1566, N=3301  |  eps_S=0.553, eps_B=0.454
 
 
 

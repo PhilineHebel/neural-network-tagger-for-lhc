@@ -2,7 +2,6 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from sklearn.metrics import roc_auc_score
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 from data_exercise_template import *
@@ -84,8 +83,8 @@ train_dataset = MC_Data(x_train_std, y_train)
 train_data = torch.utils.data.DataLoader(train_dataset, batch_size=100)
 
 # Create the validation data as a DataLoader Object
-valid_dataset = MC_Data(x_train_std, y_train)
-valid_data = torch.utils.data.DataLoader(train_dataset, batch_size=100)
+valid_dataset = MC_Data(x_valid_std, y_valid)
+valid_data = torch.utils.data.DataLoader(valid_dataset, batch_size=100)
 
 #define MLP:
 in_dim  = 10 # Number of input dimensions
@@ -106,25 +105,30 @@ model = nn.Sequential(
 #print("Number of trainable parameters:", sum(p.numel()
 #      for p in model.parameters() if p.requires_grad))
 
-loss_function = nn.MSELoss() # Mean-squared error
-optimizer = torch.optim.SGD(model.parameters(), lr=1e-1, momentum=0.9) # Stochastic gradient descent
+loss_function = nn.MSELoss() #nn.BCEWithLogitsLoss() or nn.MSELoss() # Mean-squared error
+optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1
 
 #-----------------
 # initial predictions
 #-----------------
 torch.manual_seed(42) # Set the model random seed for reproducible results
 
+# If we are re-running this frame, the model will already be pre-fitted, so re-init its parameters
+for layer in model.children():
+   if hasattr(layer, 'reset_parameters'):
+       layer.reset_parameters()
+
 initial_preds = model(train_dataset.x.float())
 initial_loss = loss_function(initial_preds, train_dataset.y.unsqueeze(1).float())
 initial_acc = torch.eq(initial_preds.squeeze(1).round().bool(), train_dataset.y.bool()).sum()
 
-#print(f"Initial Loss: {initial_loss}")
-#print(f"Initial Accuracy: {initial_acc/len(MC_train)} \n")
+print(f"Initial Loss: {initial_loss}")
+print(f"Initial Accuracy: {initial_acc/len(x_train_std)} \n")
 
 #----------------
 # Monitor loss and accuracy on validation sample (& training sample)
 #----------------
-epochs = 2000
+epochs = 500
 
 losses_valid = np.zeros((epochs))
 accuracies_valid = np.zeros((epochs))
@@ -191,6 +195,8 @@ def loss_acc_plot():
     ax1.legend()
     ax2.legend()
     fig.tight_layout()
-    plt.savefig(f"plots/loss_acc_{epochs}epochs.png")
+    fname = f"plots/loss_acc_{epochs}epochs_optimizer.png"
+    plt.savefig(fname)
+    print("saved", fname)
 
-loss_acc_plot()
+#loss_acc_plot()
