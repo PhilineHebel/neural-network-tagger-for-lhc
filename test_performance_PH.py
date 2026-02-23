@@ -17,7 +17,6 @@ with torch.no_grad():
     probs = model(torch.from_numpy(x_valid_std).float()).numpy().squeeze()
     #are these probabilities? ReLu function and standardization
 
-
 #------------------
 # ROC curve 
 #------------------
@@ -66,7 +65,6 @@ def plot_ROC():
     fig.savefig(fname)
     print("saved", fname)
 
-#plot_ROC()
 
 #------------------
 # purity vs threshold , plotted against (1 - t) ----
@@ -136,9 +134,16 @@ def plot_epyslon_S():
     fig.savefig(fname)
     print("saved", fname)
 
+
+#plot_ROC()
 #plot_purity_vs_thr()
 #plot_epyslon_S()
-#-----> thr = 0.6
+
+# -----------------
+# Find best threshold & corresponding purity
+# -----------------
+
+
 thr_selected = []
 
 for i,e in enumerate(epsylon_S):
@@ -150,7 +155,7 @@ index = np.where(t == thr_selected[0])[0][0] #extracts first index where t = thr
 print(f"Purity with nn: {purity[index]}")
 
 # ----------------->
-# Purity with nn: 0.5713418336369156
+# Purity with nn: 0.5713418336369156 (thr = 0.4775833)
 #Baseline purity (no cuts) = 0.476  with S0=3135, B0=3447
 #MC (cuts): purity S/(S+B) = 0.526  with S=1735, B=1566, N=3301  |  eps_S=0.553, eps_B=0.454
 

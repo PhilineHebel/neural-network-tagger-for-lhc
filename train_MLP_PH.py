@@ -106,7 +106,7 @@ model = nn.Sequential(
 #      for p in model.parameters() if p.requires_grad))
 
 loss_function = nn.MSELoss() #nn.BCEWithLogitsLoss() or nn.MSELoss() # Mean-squared error
-optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1
+optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1, learning rate
 
 #-----------------
 # initial predictions
@@ -114,6 +114,7 @@ optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochas
 torch.manual_seed(42) # Set the model random seed for reproducible results
 
 # If we are re-running this frame, the model will already be pre-fitted, so re-init its parameters
+#NEEDED?
 for layer in model.children():
    if hasattr(layer, 'reset_parameters'):
        layer.reset_parameters()
@@ -122,8 +123,8 @@ initial_preds = model(train_dataset.x.float())
 initial_loss = loss_function(initial_preds, train_dataset.y.unsqueeze(1).float())
 initial_acc = torch.eq(initial_preds.squeeze(1).round().bool(), train_dataset.y.bool()).sum()
 
-print(f"Initial Loss: {initial_loss}")
-print(f"Initial Accuracy: {initial_acc/len(x_train_std)} \n")
+#print(f"Initial Loss: {initial_loss}")
+#print(f"Initial Accuracy: {initial_acc/len(x_train_std)} \n")
 
 #----------------
 # Monitor loss and accuracy on validation sample (& training sample)
@@ -176,7 +177,7 @@ for epoch in range(epochs):
     losses_valid[epoch] = running_loss_valid/len(valid_data)
     accuracies_valid[epoch] = num_correct_valid/total_samples_valid
 
-    if epoch%100 == 0:
+    if epoch%1000 == 0:
         print(f"Epoch: {epoch+1:02d}/{epochs} | Loss valid: {losses_valid[epoch]:.5f} \t | Accuracy valid: {accuracies_valid[epoch]:.5f}")
         print(f"Epoch: {epoch+1:02d}/{epochs} | Loss train: {losses_train[epoch]:.5f} \t | Accuracy train: {accuracies_train[epoch]:.5f}")
 
