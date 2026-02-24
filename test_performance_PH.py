@@ -14,8 +14,14 @@ from train_MLP_PH import *
 #------------------
 model.eval()
 with torch.no_grad():
-    probs = model(torch.from_numpy(x_valid_std).float()).numpy().squeeze()
+    probs = torch.sigmoid(model(torch.from_numpy(x_valid_std).float())).numpy().squeeze()
     #are these probabilities? ReLu function and standardization
+    #torch.sigmoid()
+
+#plt.figure()
+#plt.hist(probs)
+#plt.xlim(-2, 2)
+#plt.savefig("plots/probability_histogram_shifted.png")
 
 #------------------
 # ROC curve 
@@ -80,8 +86,9 @@ s_sorted= probs[order]
 tp = np.cumsum(y_sorted == 1).astype(float)
 fp = np.cumsum(y_sorted == 0).astype(float)
 
+
 # Purity at each step after including that item
-purity = tp / np.maximum(1.0, tp + fp)
+purity = tp /(tp + fp)
 
 # Threshold used at each step is t = score
 t = s_sorted
@@ -105,7 +112,7 @@ def plot_purity_vs_thr():
     ax.grid(True)
     ax.legend() 
 
-    fname = f"plots/Purity_vs_thr_{epochs}epochs_new.png"
+    fname = f"plots/Purity_vs_thr_{epochs}epochs_BCE_probs.png"
     fig.savefig(fname)
     print("saved", fname)
 
@@ -113,7 +120,8 @@ def plot_purity_vs_thr():
 # TPR (Epsylon_S)
 # -------------------
 S0 = 0
-for e in MC_events:
+valid_events = np.array([e for e in MC_events if e.event_id not in train_ids])
+for e in valid_events:
     j = e.leading_jet()
     if j is None: 
         continue
@@ -122,22 +130,24 @@ for e in MC_events:
 
 epsylon_S = [i/S0 for i in tp] 
 
+print(S0)
+
 def plot_epyslon_S():
     fig, ax = plt.subplots(figsize=(5,4))
     ax.scatter(t, epsylon_S, s=18)
-    ax.set_xlim(0,1)
+    ax.set_xlim(-0.2,1.2)
     ax.set_xlabel(r"$t$  (predict positive if score $>= t$)")
     ax.set_ylabel(r"TRP, Epsylon_S")
     ax.grid(True)
 
-    fname = f"plots/TRP_vs_thr_new.png"
+    fname = f"plots/TRP_vs_thr_probs.png"
     fig.savefig(fname)
     print("saved", fname)
 
-
+print(min(probs))
 #plot_ROC()
 #plot_purity_vs_thr()
-#plot_epyslon_S()
+plot_epyslon_S()
 
 # -----------------
 # Find best threshold & corresponding purity
@@ -149,10 +159,11 @@ thr_selected = []
 for i,e in enumerate(epsylon_S):
     if e >= 0.3:
         thr_selected.append(t[i])
+
 # thr_selected[0] greatest threshold for which TPR >=30%, purity increases with threshold 
 
 index = np.where(t == thr_selected[0])[0][0] #extracts first index where t = thr_selected[0]
-print(f"Purity with nn: {purity[index]}")
+print(f"Purity with nn: {purity[index]} for thr= {thr_selected[0]}")
 
 # ----------------->
 # Purity with nn: 0.5713418336369156 (thr = 0.4775833)

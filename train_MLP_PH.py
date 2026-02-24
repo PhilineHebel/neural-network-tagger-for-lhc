@@ -105,7 +105,7 @@ model = nn.Sequential(
 #print("Number of trainable parameters:", sum(p.numel()
 #      for p in model.parameters() if p.requires_grad))
 
-loss_function = nn.MSELoss() #nn.BCEWithLogitsLoss() or nn.MSELoss() # Mean-squared error
+loss_function = nn.BCEWithLogitsLoss() #nn.BCEWithLogitsLoss() or nn.MSELoss() # Mean-squared error
 optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1, learning rate
 
 #-----------------
@@ -154,7 +154,10 @@ for epoch in range(epochs):
         optimizer.step()
 
         running_loss_train += loss.item()
-        num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+        pred_class = (predictions.squeeze(1) > 0) #BCE Loss
+        num_correct_train += (pred_class == targets.bool()).sum().item() #BCE Loss
+        #num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum() #MSE
+
         total_samples_train += targets.size(0)
     
     losses_train[epoch] = running_loss_train/len(train_data)
@@ -171,7 +174,11 @@ for epoch in range(epochs):
             predictions = model(inputs.float())
             loss = loss_function(predictions, targets.unsqueeze(1).float())
             running_loss_valid += loss.item()
-            num_correct_valid += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+
+            pred_class = (predictions.squeeze(1) > 0)
+            num_correct_valid += (pred_class == targets.bool()).sum().item()
+
+            #num_correct_valid += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum() #MSE
             total_samples_valid += targets.size(0)
 
     losses_valid[epoch] = running_loss_valid/len(valid_data)
@@ -191,12 +198,12 @@ def loss_acc_plot():
     ax2.plot(range(epochs), accuracies_valid, label="Accuracy validation dataset")
     ax2.plot(range(epochs), accuracies_train, label="Accuracy training dataset")
     ax1.set_xlabel("Epoch")
-    ax1.set_ylabel("MSE Loss")
+    ax1.set_ylabel("BCEWithLogitsLoss") #"MSE Loss"
     ax2.set_ylabel("Accuracy")
     ax1.legend()
     ax2.legend()
     fig.tight_layout()
-    fname = f"plots/loss_acc_{epochs}epochs_optimizer.png"
+    fname = f"plots/loss_acc_{epochs}epochs_BCE_loss.png"
     plt.savefig(fname)
     print("saved", fname)
 
