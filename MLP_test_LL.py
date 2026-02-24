@@ -105,7 +105,8 @@ print("Number of trainable parameters:", sum(p.numel()
       for p in model.parameters() if p.requires_grad))
 
 # Define Loss Function and Optimizer
-loss_function = nn.BCEWithLogitsLoss()                                           # Mean-squared error
+loss_function = nn.MSELoss()
+# loss_function = nn.BCEWithLogitsLoss()                                           # Mean-squared error
 optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9)  # Stochastic gradient descent
 
 
@@ -159,7 +160,8 @@ for epoch in range(epochs):
         optimizer.step()
 
         running_loss_train += loss.item()
-        num_correct_train += (pred_class == targets.bool()).sum().item()
+        num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+        # num_correct_train += (pred_class == targets.bool()).sum().item()
         total_samples_train += targets.size(0)
 
     losses_train[epoch] = running_loss_train/len(train_data)
@@ -175,7 +177,8 @@ for epoch in range(epochs):
             pred_class = (predictions.squeeze(1) > 0)
             loss = loss_function(predictions, targets.unsqueeze(1).float())
             running_loss_val += loss.item()
-            num_correct_val += (pred_class == targets.bool()).sum().item()
+            num_correct_val += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+            # num_correct_val += (pred_class == targets.bool()).sum().item()
             total_samples_val += targets.size(0)
 
         loss_epoch = running_loss_val/len(val_data)
@@ -190,7 +193,7 @@ for epoch in range(epochs):
         
         accuracies_val[epoch] = num_correct_val/total_samples_val
 
-        if epochs_w_o_improvement >= 30:    
+        if epochs_w_o_improvement >= 500:    
             print(f'Early stopping at epoch {epoch}.')
             break_point = epoch 
             break
@@ -202,14 +205,41 @@ model.load_state_dict(best_epoch)         # we want to set the state to the one 
 # Plot the Loss and Accuracy History.
 # How do we know if we trained for long enough?
 fig, (ax1, ax2) = plt.subplots(1,2)
-ax1.plot(range(break_point), losses_val[:break_point], label="Loss")
-ax1.plot(range(break_point), losses_train[:break_point], label="Loss train")
-ax2.plot(range(break_point), accuracies_val[:break_point], label="Accuracy")
-ax2.plot(range(break_point), accuracies_train[:break_point], label="Accuracy train")
+ax1.plot(range(break_point), losses_val[:break_point], label="Loss validation")
+ax1.plot(range(break_point), losses_train[:break_point], label="Loss training")
+ax2.plot(range(break_point), accuracies_val[:break_point], label="Accuracy validation")
+ax2.plot(range(break_point), accuracies_train[:break_point], label="Accuracy training")
 ax1.set_xlabel("Epoch")
 ax1.set_ylabel("BCE with logits Loss")
 ax2.set_ylabel("Accuracy")
 ax1.legend()
 ax2.legend()
 plt.show()
+
+#%%
+#-------------------------------- Test performance ----------------------------------------------
+
+# --- Get model scores (probabilities) on the test set
+model.eval()
+with torch.no_grad():
+    probs = model(torch.from_numpy(X_val_scaled).float()).numpy().squeeze()
+
+scores_background = np.array([p for p,y in zip(probs, Y_val) if y == 0])
+scores_signal = np.array([p for p,y in zip(probs, Y_val) if y == 1])
+
+
+
+# Plot the histograms
+plt.hist(scores_background, density=True, log=False)
+plt.title('Background')
+plt.xlabel(r'score')
+plt.ylabel(r'probability density')
+plt.show()
+
+plt.hist(scores_signal, density=True, log=False)
+plt.title('Signal')
+plt.xlabel(r'score')
+plt.ylabel(r'probability density')
+plt.show()
+
 
