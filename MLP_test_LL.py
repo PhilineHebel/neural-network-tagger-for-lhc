@@ -178,7 +178,7 @@ for epoch in range(epochs):
             loss = loss_function(predictions, targets.unsqueeze(1).float())
             running_loss_val += loss.item()
             num_correct_val += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
-            # num_correct_val += (pred_class == targets.bool()).sum().item()
+            num_correct_val += (pred_class == targets.bool()).sum().item()
             total_samples_val += targets.size(0)
 
         loss_epoch = running_loss_val/len(val_data)
