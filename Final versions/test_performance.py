@@ -136,7 +136,8 @@ def plot_purity_vs_thr():
 # TPR (Epsylon_S)
 # -------------------
 S0 = 0
-for e in MC_events:
+valid_events = np.array([e for e in MC_events if e.event_id not in train_ids])
+for e in valid_events:
     j = e.leading_jet()
     if j is None: 
         continue
