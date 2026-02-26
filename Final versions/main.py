@@ -6,7 +6,7 @@ def main():
 
     MLP_model = run_MLP()
     performance = run_test_performance(MLP_model)
-    apply_nn(MLP_model, performance)
+    #apply_nn(MLP_model, performance)
 
 if __name__ == "__main__":
     main()

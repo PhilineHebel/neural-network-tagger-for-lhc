@@ -74,84 +74,84 @@ def dphi(a, b):
 # -----------------------------
 # Main: cut-based selection and plots
 # -----------------------------
-if __name__ == "__main__":
-    # Files
-    DATA_FILE = "jets.csv"
-    MC_FILE   = "pythia.csv"
+# if __name__ == "__main__":
+# Files
+DATA_FILE = "jets.csv"
+MC_FILE   = "pythia.csv"
 
-    # Cuts
-    min_pt_j  = 250.0 # min pT for jet
-    min_pt_l  = 50.0 # min pT for lepton
-    min_dphi  = 2.4  # radians
-    eta_j_max = 2.0  # max eta for jet
+# Cuts
+min_pt_j  = 250.0 # min pT for jet
+min_pt_l  = 50.0 # min pT for lepton
+min_dphi  = 2.4  # radians
+eta_j_max = 2.0  # max eta for jet
 
-    def pass_cuts(e: Event):
-        j = e.leading_jet()
-        l = e.leading_lepton()
-        if (j is None) or (l is None):
-            return False
-        return (
-            (j.pt >= min_pt_j) and
-            (l.pt >= min_pt_l) and
-            (dphi(j.phi, l.phi) >= min_dphi) and
-            (abs(j.eta) <= eta_j_max)
-        )
+def pass_cuts(e: Event):
+    j = e.leading_jet()
+    l = e.leading_lepton()
+    if (j is None) or (l is None):
+        return False
+    return (
+        (j.pt >= min_pt_j) and
+        (l.pt >= min_pt_l) and
+        (dphi(j.phi, l.phi) >= min_dphi) and
+        (abs(j.eta) <= eta_j_max)
+    )
 
-    # ---- Data: mass spectra before/after cuts
-    data_events = load_events_csv(DATA_FILE)
+# ---- Data: mass spectra before/after cuts
+data_events = load_events_csv(DATA_FILE)
 
-    all_masses = []
-    sel_masses_cuts = []
-    seen = 0; kept = 0
-    for e in data_events:
-        j = e.leading_jet(); l = e.leading_lepton()
-        if (j is None) or (l is None):
-            continue
-        seen += 1
-        all_masses.append(j.m)
-        if pass_cuts(e):
-            kept += 1
-            sel_masses_cuts.append(j.m)
+all_masses = []
+sel_masses_cuts = []
+seen = 0; kept = 0
+for e in data_events:
+    j = e.leading_jet(); l = e.leading_lepton()
+    if (j is None) or (l is None):
+        continue
+    seen += 1
+    all_masses.append(j.m)
+    if pass_cuts(e):
+        kept += 1
+        sel_masses_cuts.append(j.m)
 
-    print(f"Data (cuts): selected {kept}/{seen} = {100*kept/max(1,seen):.1f}%.")
+print(f"Data (cuts): selected {kept}/{seen} = {100*kept/max(1,seen):.1f}%.")
 
-    bins = 40
-    rng  = (60, 140)
-    plt.figure(figsize=(5.8,4.2))
-    plt.hist(all_masses,      bins=bins, range=rng, density=True, histtype="step", label="All data")
-    plt.hist(sel_masses_cuts, bins=bins, range=rng, density=True, histtype="step",
-             label=f"Cuts")
-    plt.xlabel("Large-R jet mass [GeV]"); plt.ylabel("Density")
-    plt.title("Data: jet mass before/after cuts"); plt.legend(); plt.tight_layout()
+bins = 40
+rng  = (60, 140)
+plt.figure(figsize=(5.8,4.2))
+plt.hist(all_masses,      bins=bins, range=rng, density=True, histtype="step", label="All data")
+plt.hist(sel_masses_cuts, bins=bins, range=rng, density=True, histtype="step",
+        label=f"Cuts")
+plt.xlabel("Large-R jet mass [GeV]"); plt.ylabel("Density")
+plt.title("Data: jet mass before/after cuts"); plt.legend(); plt.tight_layout()
 
-    # ---- MC: purity and efficiencies for the same cuts
-    mc_events = load_events_csv(MC_FILE)
+# ---- MC: purity and efficiencies for the same cuts
+mc_events = load_events_csv(MC_FILE)
 
-    # Totals before selection (for efficiencies)
-    S0 = B0 = 0
-    for e in mc_events:
-        j = e.leading_jet()
-        if j is None: 
-            continue
-        S0 += int(j.truth)
-        B0 += int(not j.truth)
+# Totals before selection (for efficiencies)
+S0 = B0 = 0
+for e in mc_events:
+    j = e.leading_jet()
+    if j is None: 
+        continue
+    S0 += int(j.truth)
+    B0 += int(not j.truth)
 
-    S = B = 0
-    for e in mc_events:
-        j = e.leading_jet(); l = e.leading_lepton()
-        if (j is None) or (l is None):
-            continue
-        if pass_cuts(e):
-            if j.truth: S += 1
-            else:       B += 1
+S = B = 0
+for e in mc_events:
+    j = e.leading_jet(); l = e.leading_lepton()
+    if (j is None) or (l is None):
+        continue
+    if pass_cuts(e):
+        if j.truth: S += 1
+        else:       B += 1
 
-    N_sel = S + B
-    purity_mc = (S / N_sel) if N_sel > 0 else float('nan')
-    eps_S = S / S0 if S0 > 0 else float('nan')
-    eps_B = B / B0 if B0 > 0 else float('nan')
-    purity0 = S0 / max(1, (S0 + B0))
-    print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
-    print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
-          f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
-    plt.show()
+N_sel = S + B
+purity_mc = (S / N_sel) if N_sel > 0 else float('nan')
+eps_S = S / S0 if S0 > 0 else float('nan')
+eps_B = B / B0 if B0 > 0 else float('nan')
+purity0 = S0 / max(1, (S0 + B0))
+print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
+print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
+    f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
+plt.show()
 

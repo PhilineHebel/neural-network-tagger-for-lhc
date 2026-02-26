@@ -208,7 +208,7 @@ def run_MLP():
         else: 
                 epochs_w_o_improvement += 1    
 
-        if epochs_w_o_improvement >= 10:    
+        if epochs_w_o_improvement >= 5:    
                 print(f'Early stopping at epoch {epoch}.')
                 break_point = epoch 
                 break
@@ -230,7 +230,7 @@ def run_MLP():
     ax2.legend()
     fig.tight_layout()
     fname = f"plots/loss_acc_{epochs}epochs_optimizer.png"
-    plt.savefig(fname)
+    fig.savefig(fname)
     print("saved", fname)
 
     return {
