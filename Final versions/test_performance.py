@@ -6,44 +6,37 @@ from sklearn.metrics import roc_auc_score
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 from data_exercise_template import *
-from train_MLP import *
-
-
-#------------------
-# Get model scores (probabilities) of the validation set
-#------------------
-model.eval()
-with torch.no_grad():
-    probs = torch.sigmoid(model(torch.from_numpy(x_valid_std).float())).numpy().squeeze()
-    # evtl. make it 2-3 lines 
- 
 
 
 #------------------
 # Histograms 
 #------------------
 
-def plot_histograms():
+def plot_histograms(probs, y_valid):
     scores_background = np.array([p for p,y in zip(probs, y_valid) if y == 0])
     scores_signal = np.array([p for p,y in zip(probs, y_valid) if y == 1])
 
+    fig, ax = plt.subplots(figsize=(5,4))
     plt.hist(scores_background, density=True, log=False)
-    plt.title('Background')
-    plt.xlabel(r'score')
-    plt.ylabel(r'probability density')
-    plt.show()
+    ax.set_title('Background')
+    ax.set_xlabel(r'score')
+    ax.set_ylabel(r'probability density')
+    fname = f"plots/Background_scores.png"
+    fig.savefig(fname)
+    print("saved", fname)
 
-    plt.hist(scores_signal, density=True, log=False)
-    plt.title('Signal')
-    plt.xlabel(r'score')
-    plt.ylabel(r'probability density')
-    plt.show()
-
+    fig, ax = plt.subplots(figsize=(5,4))
+    ax.hist(scores_signal, density=True, log=False)
+    ax.set_title('Signal')
+    ax.set_xlabel(r'score')
+    ax.set_ylabel(r'probability density')
+    fname = f"plots/Signal_scores.png"
+    fig.savefig(fname)
+    print("saved", fname)
 
 #------------------
 # ROC curve 
 #------------------
-y_true = y_valid.astype(int)  # ensure {0,1}
 
 def roc_curve_manual(y, s):
     """
@@ -73,7 +66,7 @@ def roc_curve_manual(y, s):
     auc = np.trapz(tpr, fpr)
     return fpr, tpr, auc
 
-def plot_ROC():
+def plot_ROC(y_true, probs, epochs):
     fpr_m, tpr_m, auc_m = roc_curve_manual(y_true, probs)
     fig, ax = plt.subplots(figsize=(5,4))
     ax.plot(fpr_m, tpr_m, label=f"Manual AUC = {auc_m:.3f}")
@@ -88,31 +81,11 @@ def plot_ROC():
     fig.savefig(fname)
     print("saved", fname)
 
-
 #------------------
 # purity vs threshold , plotted against (1 - t) ----
 # -----------------
-# Purity = S/(S+B) = TP/(TP+FP)
 
-# Sort by score descending (sweep threshold downward)
-order   = np.argsort(-probs)
-y_sorted= y_true[order]
-s_sorted= probs[order]
-
-# Cumulative TP/FP as we include items one by one
-tp = np.cumsum(y_sorted == 1).astype(float)
-fp = np.cumsum(y_sorted == 0).astype(float)
-
-# Purity at each step after including that item
-purity = tp / np.maximum(1.0, tp + fp)
-
-# Threshold used at each step is t = score
-t = s_sorted
-
-# Class prevalence = expected purity for random scores (baseline)
-prevalence = y_true.mean()
-
-def plot_purity_vs_thr():
+def plot_purity_vs_thr(t, purity, prevalence, epochs):
     fig, ax = plt.subplots(figsize=(5,4))
     ax.step(t, purity, where="pre", label="purity S/(S+B)")
     ax.scatter(t, purity, s=18)
@@ -132,21 +105,12 @@ def plot_purity_vs_thr():
     fig.savefig(fname)
     print("saved", fname)
 
+
 # --------------------
 # TPR (Epsylon_S)
 # -------------------
-S0 = 0
-valid_events = np.array([e for e in MC_events if e.event_id not in train_ids])
-for e in valid_events:
-    j = e.leading_jet()
-    if j is None: 
-        continue
-    S0 += int(j.truth)
 
-
-epsylon_S = [i/S0 for i in tp] 
-
-def plot_epyslon_S():
+def plot_epyslon_S(t, epsylon_S):
     fig, ax = plt.subplots(figsize=(5,4))
     ax.scatter(t, epsylon_S, s=18)
     ax.set_xlim(0,1)
@@ -159,27 +123,86 @@ def plot_epyslon_S():
     print("saved", fname)
 
 
-#plot_histograms()
-#plot_ROC()
-#plot_purity_vs_thr()
-#plot_epyslon_S()
 
-# -----------------
-# Find best threshold & corresponding purity
-# -----------------
+def run_test_performance(MLP_model):
+    #------------------
+    # Get model scores (probabilities) of the validation set
+    #------------------
+    MLP_model['model'].eval()
+    with torch.no_grad():
+        probs = MLP_model['model'](torch.from_numpy(MLP_model['x_valid_std']).float()).numpy().squeeze()
+        # evtl. make it 2-3 lines 
+
+    #------------------
+    # Plot probability histograms  
+    #------------------
+    plot_histograms(probs, MLP_model['y_valid'])
+
+    #------------------
+    # Plot ROC curve 
+    #------------------
+    y_true = MLP_model['y_valid'].astype(int)  # ensure {0,1}
+    plot_ROC(y_true, probs, MLP_model['epoch_no'])
 
 
-thr_selected = []
+    #------------------
+    # purity vs threshold , plotted against (1 - t) ----
+    # -----------------
+    # Purity = S/(S+B) = TP/(TP+FP)
 
-for i,e in enumerate(epsylon_S):
-    if e >= 0.3:
-        thr_selected.append(t[i])
-# thr_selected[0] greatest threshold for which TPR >=30%, purity increases with threshold 
+    # Sort by score descending (sweep threshold downward)
+    order   = np.argsort(-probs)
+    y_sorted= y_true[order]
+    s_sorted= probs[order]
 
-index = np.where(t == thr_selected[0])[0][0] #extracts first index where t = thr_selected[0]
-print(f"Purity with nn: {purity[index]}")
+    # Cumulative TP/FP as we include items one by one
+    tp = np.cumsum(y_sorted == 1).astype(float)
+    fp = np.cumsum(y_sorted == 0).astype(float)
 
-# ----------------->
-# Purity with nn: 0.5713418336369156 (thr = 0.4775833)
-#Baseline purity (no cuts) = 0.476  with S0=3135, B0=3447
-#MC (cuts): purity S/(S+B) = 0.526  with S=1735, B=1566, N=3301  |  eps_S=0.553, eps_B=0.454
+    # Purity at each step after including that item
+    purity = tp / np.maximum(1.0, tp + fp)
+
+    # Threshold used at each step is t = score
+    t = s_sorted
+
+    # Class prevalence = expected purity for random scores (baseline)
+    prevalence = y_true.mean()
+
+    plot_purity_vs_thr(t, purity, prevalence, MLP_model['epoch_no'])
+
+    # --------------------
+    # TPR (Epsylon_S)
+    # -------------------
+    S0_valid = B0_valid = 0 
+    valid_events = np.array([e for e in MLP_model['MC_events'] if e.event_id not in MLP_model['train_ids']])
+    for e in valid_events:
+        j = e.leading_jet()
+        if j is None: 
+            continue
+        S0_valid += int(j.truth)
+        B0_valid += int(not j.truth)
+
+
+    epsylon_S = tp / S0_valid
+
+    plot_epyslon_S(t, epsylon_S)
+
+    # -----------------
+    # Find best threshold & corresponding purity
+    # -----------------
+
+    mask = (epsylon_S >= 0.3)
+    index = np.where(mask == True)
+    thr_selected = t[index][0]
+
+    
+    print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
+    print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
+    f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
+    print(f"MC (neural network): purity S/(S+B) = {purity[index][0]:.3f} "
+          f"with S0_valid = {S0_valid}, B_valid = {B0_valid} | eps_S = 0.3, threshold = {thr_selected:.3f}")
+
+
+    return {
+        'threshold': thr_selected
+    }
