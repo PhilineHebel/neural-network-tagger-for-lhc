@@ -204,16 +204,16 @@ def run_MLP():
         if loss_val_epoch < lowest_loss_val:
                 lowest_loss_val = loss_val_epoch
                 epochs_w_o_improvement = 0
-                best_epoch = copy.deepcopy(model.state_dict())     # to keep the best epoch 
+                #best_epoch = copy.deepcopy(model.state_dict())     # to keep the best epoch 
         else: 
                 epochs_w_o_improvement += 1    
 
-        if epochs_w_o_improvement >= 5:    
+        if epochs_w_o_improvement >= 500:    
                 print(f'Early stopping at epoch {epoch}.')
                 break_point = epoch 
                 break
 
-    model.load_state_dict(best_epoch)         # we want to set the state to the one of the best epoch 
+    #model.load_state_dict(best_epoch)         # we want to set the state to the one of the best epoch 
 
     #----------------
     # Plot loss and accuracy of validation sample 

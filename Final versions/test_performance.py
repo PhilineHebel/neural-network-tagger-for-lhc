@@ -173,13 +173,14 @@ def run_test_performance(MLP_model):
     # --------------------
     # TPR (Epsylon_S)
     # -------------------
-    S0_valid = 0
+    S0_valid = B0_valid = 0 
     valid_events = np.array([e for e in MLP_model['MC_events'] if e.event_id not in MLP_model['train_ids']])
     for e in valid_events:
         j = e.leading_jet()
         if j is None: 
             continue
         S0_valid += int(j.truth)
+        B0_valid += int(not j.truth)
 
 
     epsylon_S = np.array([i/S0_valid for i in tp]) 
@@ -190,32 +191,16 @@ def run_test_performance(MLP_model):
     # Find best threshold & corresponding purity
     # -----------------
 
-    thr_selected = []
-    #t_above = np.ones_like(t)
-
     mask = (epsylon_S >= 0.3)
     index = np.where(mask == True)
-    print(index)
-    print(t[index])
-    #t_above[mask] = t[mask]
-    #thr = min(t_above)
+    thr_selected = t[index][0]
 
-    #print(thr)
-
-    for i,e in enumerate(epsylon_S):
-        if e >= 0.3:
-            thr_selected.append(t[i])
-
-    print(thr_selected[0])
-    # thr_selected[0] greatest threshold for which TPR >=30%, purity increases with threshold 
-
-    index = np.where(t == thr_selected[0])[0][0] #extracts first index where t = thr_selected[0]
     
     print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
     print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
     f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
-    print(f"MC (neural network): purity S/(S+B) = {purity[index]:.3f} "
-          f"with S0_valid = {S0_valid}, B_valid = {5} | eps_S = 0.3, threshold = {thr_selected[0]:.3f}")
+    print(f"MC (neural network): purity S/(S+B) = {purity[index][0]:.3f} "
+          f"with S0_valid = {S0_valid}, B_valid = {B0_valid} | eps_S = 0.3, threshold = {thr_selected:.3f}")
 
 
     return {

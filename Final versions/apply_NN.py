@@ -28,7 +28,7 @@ def mass_hist(sel_masses_nn, epochs):
 
 
 def apply_nn(MLP_model, performance):   
-    thr = performance['threshold'][0]
+    thr = performance['threshold']
     ATLAS_events = load_events_csv("jets.csv")
 
     #------------------
@@ -62,18 +62,6 @@ def apply_nn(MLP_model, performance):
     min_pt_l  = 50.0 # min pT for lepton
     min_dphi  = 2.4  # radians
     eta_j_max = 2.0  # max eta for jet
-
-    def pass_cuts(e: Event):
-            j = e.leading_jet()
-            l = e.leading_lepton()
-            if (j is None) or (l is None):
-                return False
-            return (
-                (j.pt >= min_pt_j) and
-                (l.pt >= min_pt_l) and
-                (dphi(j.phi, l.phi) >= min_dphi) and
-                (abs(j.eta) <= eta_j_max)
-            )
 
     for i,e in enumerate(ATLAS_events):
         j = e.leading_jet(); l = e.leading_lepton()
