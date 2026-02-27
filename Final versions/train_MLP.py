@@ -116,7 +116,7 @@ def run_MLP():
     #print("Number of trainable parameters:", sum(p.numel()
     #      for p in model.parameters() if p.requires_grad))
 
-    loss_function = nn.BCEWithLogitsLoss() or nn.MSELoss() # Mean-squared error
+    loss_function = nn.MSELoss() # Mean-squared error
     optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1, learning rate
 
     #-----------------
@@ -164,14 +164,14 @@ def run_MLP():
         for i, (inputs, targets) in enumerate(train_data):
             optimizer.zero_grad()
             predictions = model(inputs.float())
-            pred_class = (predictions.squeeze(1) > 0)
+            #pred_class = (predictions.squeeze(1) > 0)
             loss = loss_function(predictions, targets.unsqueeze(1).float())
             loss.backward()
             optimizer.step()
 
             running_loss_train += loss.item()
-            num_correct_train += (pred_class == targets.bool()).sum().item()
-            # num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+            # num_correct_train += (pred_class == targets.bool()).sum().item()
+            num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
             total_samples_train += targets.size(0)
         
         losses_train[epoch] = running_loss_train/len(train_data)
@@ -186,11 +186,11 @@ def run_MLP():
         with torch.no_grad(): #saves memory & speeds up 
             for i, (inputs, targets) in enumerate(valid_data):
                 predictions = model(inputs.float())
-                pred_class = (predictions.squeeze(1) > 0)
+                #pred_class = (predictions.squeeze(1) > 0)
                 loss = loss_function(predictions, targets.unsqueeze(1).float())
                 running_loss_valid += loss.item()
-                num_correct_valid += (pred_class == targets.bool()).sum().item()
-                # num_correct_valid += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+                # num_correct_valid += (pred_class == targets.bool()).sum().item()
+                num_correct_valid += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
                 total_samples_valid += targets.size(0)
 
         loss_val_epoch = running_loss_valid/len(valid_data)
@@ -208,7 +208,7 @@ def run_MLP():
         else: 
                 epochs_w_o_improvement += 1    
 
-        if epochs_w_o_improvement >= 500:    
+        if epochs_w_o_improvement >= 10:    
                 print(f'Early stopping at epoch {epoch}.')
                 break_point = epoch 
                 break

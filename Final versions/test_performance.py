@@ -130,7 +130,7 @@ def run_test_performance(MLP_model):
     #------------------
     MLP_model['model'].eval()
     with torch.no_grad():
-        probs = torch.sigmoid(MLP_model['model'](torch.from_numpy(MLP_model['x_valid_std']).float())).numpy().squeeze()
+        probs = MLP_model['model'](torch.from_numpy(MLP_model['x_valid_std']).float()).numpy().squeeze()
         # evtl. make it 2-3 lines 
 
     #------------------
@@ -183,7 +183,7 @@ def run_test_performance(MLP_model):
         B0_valid += int(not j.truth)
 
 
-    epsylon_S = np.array([i/S0_valid for i in tp]) 
+    epsylon_S = tp / S0_valid
 
     plot_epyslon_S(t, epsylon_S)
 

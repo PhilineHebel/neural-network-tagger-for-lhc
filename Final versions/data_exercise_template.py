@@ -113,16 +113,18 @@ for e in data_events:
         kept += 1
         sel_masses_cuts.append(j.m)
 
-print(f"Data (cuts): selected {kept}/{seen} = {100*kept/max(1,seen):.1f}%.")
+# print(f"Data (cuts): selected {kept}/{seen} = {100*kept/max(1,seen):.1f}%.")
 
-bins = 40
-rng  = (60, 140)
-plt.figure(figsize=(5.8,4.2))
-plt.hist(all_masses,      bins=bins, range=rng, density=True, histtype="step", label="All data")
-plt.hist(sel_masses_cuts, bins=bins, range=rng, density=True, histtype="step",
-        label=f"Cuts")
-plt.xlabel("Large-R jet mass [GeV]"); plt.ylabel("Density")
-plt.title("Data: jet mass before/after cuts"); plt.legend(); plt.tight_layout()
+def plot_data_and_cuts():
+    bins = 40
+    rng  = (60, 140)
+    plt.figure(figsize=(5.8,4.2))
+    plt.hist(all_masses,      bins=bins, range=rng, density=True, histtype="step", label="All data")
+    plt.hist(sel_masses_cuts, bins=bins, range=rng, density=True, histtype="step",
+            label=f"Cuts")
+    plt.xlabel("Large-R jet mass [GeV]"); plt.ylabel("Density")
+    plt.title("Data: jet mass before/after cuts"); plt.legend(); plt.tight_layout()
+    plt.show()
 
 # ---- MC: purity and efficiencies for the same cuts
 mc_events = load_events_csv(MC_FILE)
@@ -153,5 +155,7 @@ purity0 = S0 / max(1, (S0 + B0))
 print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
 print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
     f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
-plt.show()
+
+
+#plot_data_and_cuts()
 
