@@ -106,15 +106,15 @@ def plot_purity_vs_thr(t, purity, prevalence, epochs):
 
 
 # --------------------
-# TPR (Epsylon_S)
+# TPR (epsilon_S)
 # -------------------
 
-def plot_epyslon_S(t, epsylon_S):
+def plot_epyslon_S(t, epsilon_S):
     fig, ax = plt.subplots(figsize=(5,4))
-    ax.scatter(t, epsylon_S, s=18)
+    ax.scatter(t, epsilon_S, s=18)
     ax.set_xlim(0,1)
     ax.set_xlabel(r"$t$  (predict positive if score $>= t$)")
-    ax.set_ylabel(r"TRP, Epsylon_S")
+    ax.set_ylabel(r"TRP, epsilon_S")
     ax.grid(True)
 
     fname = f"plots/TRP_vs_thr_new.png"
@@ -170,7 +170,7 @@ def run_test_performance(MLP_model):
     plot_purity_vs_thr(t, purity, prevalence, MLP_model['epoch_no'])
 
     # --------------------
-    # TPR (Epsylon_S)
+    # TPR (epsilon_S)
     # -------------------
     S0_valid = B0_valid = 0 
     valid_events = np.array([e for e in MLP_model['MC_events'] if e.event_id not in MLP_model['train_ids']])
@@ -182,15 +182,15 @@ def run_test_performance(MLP_model):
         B0_valid += int(not j.truth)
 
 
-    epsylon_S = tp / S0_valid
+    epsilon_S = tp / S0_valid
 
-    plot_epyslon_S(t, epsylon_S)
+    plot_epyslon_S(t, epsilon_S)
 
     # -----------------
     # Find best threshold & corresponding purity
     # -----------------
-    epsylon_limit = 0.7
-    mask = (epsylon_S >= epsylon_limit)
+    epsilon_limit = 0.7
+    mask = (epsilon_S >= epsilon_limit)
     index = np.where(mask == True)
     thr_selected = t[index][0]
     
@@ -202,11 +202,11 @@ def run_test_performance(MLP_model):
     print("___________________________")
     print(f"Baseline purity (validation split) = {S0_valid/(S0_valid + B0_valid):.3f}  with S0_valid = {S0_valid}, B_valid = {B0_valid}")
     print("")
-    print(f"MC (neural network): purity S/(S+B) = {purity[index][0]:.3f} with S = {int(tp[index][0])}, B = {int(fp[index][0])}, N = {int(tp[index][0] + fp[index][0])} | eps_S = {epsylon_limit}, threshold = {thr_selected:.3f}")
+    print(f"MC (neural network): purity S/(S+B) = {purity[index][0]:.3f} with S = {int(tp[index][0])}, B = {int(fp[index][0])}, N = {int(tp[index][0] + fp[index][0])} | eps_S = {epsilon_limit}, threshold = {thr_selected:.3f}")
     print("___________________________")
 
 
     return {
         'threshold': thr_selected,
-        'eps_lim': epsylon_limit
+        'eps_lim': epsilon_limit
     }

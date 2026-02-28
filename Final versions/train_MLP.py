@@ -50,7 +50,7 @@ class MC_Data(torch.utils.data.Dataset):
 # Run the actual MLP 
 #---------------------------------
 
-def run_MLP():
+def run_MLP1():
     #-----------------
     # load data & shuffle & split data (60/40)
     #-----------------
