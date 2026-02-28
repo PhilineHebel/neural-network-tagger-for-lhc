@@ -7,7 +7,6 @@ import torch.optim as optim
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 from data_exercise_template import *
-import copy
 
 #-----------------
 #Helpers 
