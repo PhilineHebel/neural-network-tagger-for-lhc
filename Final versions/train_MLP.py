@@ -116,7 +116,7 @@ def run_MLP():
     #print("Number of trainable parameters:", sum(p.numel()
     #      for p in model.parameters() if p.requires_grad))
 
-    loss_function = nn.MSELoss() # Mean-squared error
+    loss_function = nn.BCEWithLogitsLoss() #nn.MSELoss() # Mean-squared error
     optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1, learning rate
 
     #-----------------
@@ -134,8 +134,8 @@ def run_MLP():
     initial_loss = loss_function(initial_preds, train_dataset.y.unsqueeze(1).float())
     initial_acc = torch.eq(initial_preds.squeeze(1).round().bool(), train_dataset.y.bool()).sum()
 
-    #print(f"Initial Loss: {initial_loss}")
-    #print(f"Initial Accuracy: {initial_acc/len(x_train_std)} \n")
+    print(f"Initial Loss: {initial_loss:.3f}")
+    print(f"Initial Accuracy: {initial_acc/len(x_train_std):.3f} \n")
 
     #----------------
     # Monitor loss and accuracy on validation sample (& training sample)
@@ -164,14 +164,14 @@ def run_MLP():
         for i, (inputs, targets) in enumerate(train_data):
             optimizer.zero_grad()
             predictions = model(inputs.float())
-            #pred_class = (predictions.squeeze(1) > 0)
+            pred_class = (predictions.squeeze(1) > 0)
             loss = loss_function(predictions, targets.unsqueeze(1).float())
             loss.backward()
             optimizer.step()
 
             running_loss_train += loss.item()
-            # num_correct_train += (pred_class == targets.bool()).sum().item()
-            num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+            num_correct_train += (pred_class == targets.bool()).sum().item()
+            #num_correct_train += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
             total_samples_train += targets.size(0)
         
         losses_train[epoch] = running_loss_train/len(train_data)
@@ -186,20 +186,20 @@ def run_MLP():
         with torch.no_grad(): #saves memory & speeds up 
             for i, (inputs, targets) in enumerate(valid_data):
                 predictions = model(inputs.float())
-                #pred_class = (predictions.squeeze(1) > 0)
+                pred_class = (predictions.squeeze(1) > 0)
                 loss = loss_function(predictions, targets.unsqueeze(1).float())
                 running_loss_valid += loss.item()
-                # num_correct_valid += (pred_class == targets.bool()).sum().item()
-                num_correct_valid += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
+                num_correct_valid += (pred_class == targets.bool()).sum().item()
+                #num_correct_valid += torch.eq(predictions.squeeze(1).round().bool(), targets.bool()).sum()
                 total_samples_valid += targets.size(0)
 
         loss_val_epoch = running_loss_valid/len(valid_data)
         losses_valid[epoch] = loss_val_epoch
         accuracies_valid[epoch] = num_correct_valid/total_samples_valid
 
-        if epoch%1000 == 0:
-            print(f"Epoch: {epoch+1:02d}/{epochs} | Loss valid: {losses_valid[epoch]:.5f} \t | Accuracy valid: {accuracies_valid[epoch]:.5f}")
-            print(f"Epoch: {epoch+1:02d}/{epochs} | Loss train: {losses_train[epoch]:.5f} \t | Accuracy train: {accuracies_train[epoch]:.5f}")
+        if epoch%50 == 0:
+            print(f"Epoch: {epoch+1:02d}/{epochs} \t| Loss valid: {losses_valid[epoch]:.3f} \t | Accuracy valid: {accuracies_valid[epoch]:.3f}")
+            print(f"\t\t| Loss train: {losses_train[epoch]:.3f} \t | Accuracy train: {accuracies_train[epoch]:.3f}")
 
         if loss_val_epoch < lowest_loss_val:
                 lowest_loss_val = loss_val_epoch
@@ -209,7 +209,8 @@ def run_MLP():
                 epochs_w_o_improvement += 1    
 
         if epochs_w_o_improvement >= 10:    
-                print(f'Early stopping at epoch {epoch}.')
+                print(f"Early stopping at epoch {epoch}\t | Final loss valid: {losses_valid[epoch]:.3f} \t | Final accuracy valid: {accuracies_valid[epoch]:.3f}")
+                print(f"\t                         | Final loss train: {losses_train[epoch]:.3f} \t | Final accuracy train: {accuracies_train[epoch]:.3f}")
                 break_point = epoch 
                 break
 
@@ -224,12 +225,12 @@ def run_MLP():
     ax2.plot(range(break_point), accuracies_valid[:break_point], label="Accuracy validation dataset")
     ax2.plot(range(break_point), accuracies_train[:break_point], label="Accuracy training dataset")
     ax1.set_xlabel("Epoch")
-    ax1.set_ylabel("MSE Loss")
+    ax1.set_ylabel("BCEWithLogitsLoss") # BCEWithLogitsLoss, MSE Loss
     ax2.set_ylabel("Accuracy")
     ax1.legend()
     ax2.legend()
     fig.tight_layout()
-    fname = f"plots/loss_acc_{epochs}epochs_optimizer.png"
+    fname = f"plots/loss_acc_{epochs}epochs_BCE.png"
     fig.savefig(fname)
     print("saved", fname)
 

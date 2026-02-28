@@ -12,7 +12,7 @@ from train_MLP import feature_vec
 #------------------
 # plot masses spectra
 #-----------------
-def mass_hist(sel_masses_nn, epochs):
+def mass_hist(sel_masses_nn, epochs, eps):
     bins = 40
     rng  = (60, 140)
     fig, ax = plt.subplots(figsize=(5,4))
@@ -22,13 +22,14 @@ def mass_hist(sel_masses_nn, epochs):
     ax.set_xlabel("Large-R jet mass [GeV]"); ax.set_ylabel("Density")
     ax.set_title("Data: jet mass spectra"); ax.legend(); plt.tight_layout()
     
-    fname = f"plots/Mass_histogram_{epochs}epochs.png"
+    fname = f"plots/Mass_histogram_{epochs}epochs_eps_{eps}_BCE.png"
     fig.savefig(fname)
     print("saved", fname)
 
 
 def apply_nn(MLP_model, performance):   
     thr = performance['threshold']
+    eps = performance['eps_lim']
     ATLAS_events = load_events_csv("jets.csv")
 
     #------------------
@@ -43,7 +44,7 @@ def apply_nn(MLP_model, performance):
 
     MLP_model['model'].eval()
     with torch.no_grad():
-        probs = MLP_model['model'](torch.from_numpy(x_real_std).float()).numpy().squeeze()
+        probs = torch.sigmoid(MLP_model['model'](torch.from_numpy(x_real_std).float())).numpy().squeeze()
         #are these probabilities? ReLu function and standardization
         # do we have to apply the sigmoid here as well? 
 
@@ -54,14 +55,6 @@ def apply_nn(MLP_model, performance):
     all_masses = []
     sel_masses_cuts = []
     sel_masses_nn = []
-
-    #--------------------
-    # Cuts (definded)
-    #--------------------
-    min_pt_j  = 250.0 # min pT for jet
-    min_pt_l  = 50.0 # min pT for lepton
-    min_dphi  = 2.4  # radians
-    eta_j_max = 2.0  # max eta for jet
 
     for i,e in enumerate(ATLAS_events):
         j = e.leading_jet(); l = e.leading_lepton()
@@ -77,4 +70,4 @@ def apply_nn(MLP_model, performance):
     # plot masses spectra
     #-----------------
 
-    mass_hist(sel_masses_nn, MLP_model['epoch_no'])
+    mass_hist(sel_masses_nn, MLP_model['epoch_no'], eps)

@@ -2,7 +2,6 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from sklearn.metrics import roc_auc_score
 import numpy as np
 from sklearn.preprocessing import StandardScaler
 from data_exercise_template import *
@@ -77,7 +76,7 @@ def plot_ROC(y_true, probs, epochs):
     ax.legend()
     ax.grid()
 
-    fname = f"plots/ROC_{epochs}epochs_new.png"
+    fname = f"plots/ROC_{epochs}epochs.png"
     fig.savefig(fname)
     print("saved", fname)
 
@@ -101,7 +100,7 @@ def plot_purity_vs_thr(t, purity, prevalence, epochs):
     ax.grid(True)
     ax.legend() 
 
-    fname = f"plots/Purity_vs_thr_{epochs}epochs_new.png"
+    fname = f"plots/Purity_vs_thr_{epochs}epochs.png"
     fig.savefig(fname)
     print("saved", fname)
 
@@ -130,7 +129,7 @@ def run_test_performance(MLP_model):
     #------------------
     MLP_model['model'].eval()
     with torch.no_grad():
-        probs = MLP_model['model'](torch.from_numpy(MLP_model['x_valid_std']).float()).numpy().squeeze()
+        probs = torch.sigmoid(MLP_model['model'](torch.from_numpy(MLP_model['x_valid_std']).float())).numpy().squeeze()
         # evtl. make it 2-3 lines 
 
     #------------------
@@ -190,19 +189,24 @@ def run_test_performance(MLP_model):
     # -----------------
     # Find best threshold & corresponding purity
     # -----------------
-
-    mask = (epsylon_S >= 0.3)
+    epsylon_limit = 0.7
+    mask = (epsylon_S >= epsylon_limit)
     index = np.where(mask == True)
     thr_selected = t[index][0]
-
     
+    print("___________________________")
     print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
+    print("")
     print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
     f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
-    print(f"MC (neural network): purity S/(S+B) = {purity[index][0]:.3f} "
-          f"with S0_valid = {S0_valid}, B_valid = {B0_valid} | eps_S = 0.3, threshold = {thr_selected:.3f}")
+    print("___________________________")
+    print(f"Baseline purity (validation split) = {S0_valid/(S0_valid + B0_valid):.3f}  with S0_valid = {S0_valid}, B_valid = {B0_valid}")
+    print("")
+    print(f"MC (neural network): purity S/(S+B) = {purity[index][0]:.3f} with S = {int(tp[index][0])}, B = {int(fp[index][0])}, N = {int(tp[index][0] + fp[index][0])} | eps_S = {epsylon_limit}, threshold = {thr_selected:.3f}")
+    print("___________________________")
 
 
     return {
-        'threshold': thr_selected
+        'threshold': thr_selected,
+        'eps_lim': epsylon_limit
     }

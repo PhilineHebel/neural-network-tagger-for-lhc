@@ -152,9 +152,9 @@ purity_mc = (S / N_sel) if N_sel > 0 else float('nan')
 eps_S = S / S0 if S0 > 0 else float('nan')
 eps_B = B / B0 if B0 > 0 else float('nan')
 purity0 = S0 / max(1, (S0 + B0))
-print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
-print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
-    f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
+#print(f"Baseline purity (no cuts) = {purity0:.3f}  with S0={S0}, B0={B0}")
+#print(f"MC (cuts): purity S/(S+B) = {purity_mc:.3f}  "
+#    f"with S={S}, B={B}, N={N_sel}  |  eps_S={eps_S:.3f}, eps_B={eps_B:.3f}")
 
 
 #plot_data_and_cuts()
