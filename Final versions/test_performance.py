@@ -114,10 +114,10 @@ def plot_epyslon_S(t, epsilon_S):
     ax.scatter(t, epsilon_S, s=18)
     ax.set_xlim(0,1)
     ax.set_xlabel(r"$t$  (predict positive if score $>= t$)")
-    ax.set_ylabel(r"TRP, epsilon_S")
+    ax.set_ylabel(r"TPR, epsilon_S")
     ax.grid(True)
 
-    fname = f"plots/TRP_vs_thr.png"
+    fname = f"plots/TPR_vs_thr.png"
     fig.savefig(fname)
     print("saved", fname)
 
