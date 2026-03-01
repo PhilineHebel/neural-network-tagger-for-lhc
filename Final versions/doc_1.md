@@ -1,4 +1,22 @@
 # Project documentation
-by Lena, Philine & Martin
-## General structure of pytorch NN
+by: Lena, Philine & Martin
+## Project discription
+In our NN (Neural Network) we use both gathered ATLAS data and simulated data from particle collitions to predict whether gathered data does or does originate from jets from W/Z bosons.
+
+## General structure of used pytorch NN
+To make a NN that predicts anything we use a neural structure where layers containing a number neurons that are connected between each other. It starts at an input layer where each feature data points are turned in and finishes with an output layer containg one neuron where the value of said neuron tells how sertain the NN is of the result being either True or False.
+
+The NN is trained by being given data which contains all relevant data points of the feature we want to analyze and True or False bool regarding if the data is corresponding to our desiered event or if it does not. The NN is initialized with "random" weight values for each neuron, the system uses linear algebra between these weights to predict the likelyhood of our outcome being true or false. If the NN predicts wrongly it uses math to see how much each neuron inpacted the results and changes them according to severity (if they are very incorrect, they are changed alot and if they are less incorrect, they are changed less). This change is done by visualizing the NN as an "unknown" surface where the weights will be most reflective of the data at a minimum of said surface. Thus where the data is very wrong the weights will have a steeper gradiant towards a minimum and making the NN run multiple loops will allow the weights to fall into mimimas and fairly reflect the patterns of the data that results in true and false results. 
+
+Problems with gaining guess accurasy will occur depending largely on data quantity and quality, specific number of layer containg different number of neurons and number of epochs (training loops over data). There is no sure science to how many layers or neurons per layer to use to achive optimal results which makes tuning this variable more of an art. In general less layers with less neurons does not allow the NN to be complex enough to give accurate predictions. On the other hand more layers and neurons allows the NN to capture more details and nuances of the training data but does also make it easier for the NN to get over-trained. Over-training is when the NN does not capture the general structure requiered of data for it to correspond to a True or False guess but instead memorizes every the answer to every example given in training, making it not able to correctly guess any other features than the ones given in training.
+
+When calculating weights we multiply the significanse of each input variable for our result, how wrong it was giving us our gradiant and then multiplying it with a reasonable learning rate (step size for gradiant in each loop). This makes it very taxing for the program to decode how big the significanse of each input data point has depending on their mean value and ± mean deviation. Thus the NN greatly benefits from us normalizing all data points the have their mean at 0 with a deviation of ±1 and with a learning rate of ex: 0.001.
+
+When updating all the weights with one data point at a time the weights themselves will move quite jittery and will take a long time to converge towards a minima. To fix this jittery behavior we calculate the loss (deviation of prediction using data from truth) of many points at once and then average out the resulting gradient change of each weight before multiplying this new sum with the learning rate. This change drastically increases accurasy of the steepness and direction of each gradient towards a minima while lowering total computation time. 
+When computing each epoch every batch will contain the same data points and will be computed in the same order of succession which greatly increases the risk of the NN to get over-trained. To avoid this, the training data can get shuffeled each epoch, making each batch and order of what data point gets calculated in what order unique and thus eliminating some structural patterns that can result in over-training. 
+
+In due time and after enough epoch calculated, every NN will get over-trained. To then train the NN as much as possible before it gets over-trained we use an "early stop" that stops the NN training when we see that the NN guesses on some testing data does not become more accurate while the NN guesses on the training data keeps on getting more accurate.
+
+
+#TODO how and why we chose / limited the structure of our NN depending on our desieres.
 
