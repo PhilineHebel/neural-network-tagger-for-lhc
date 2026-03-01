@@ -100,7 +100,7 @@ def run_MLP2():
 
     #define MLP:
     in_dim  = 10 # Number of input dimensions
-    h1, h2, h3  = 20, 10, 5  # Three hidden layers with h1, h2 and h3 neurons
+    h1, h2  = 64, 32 # Two hidden layers with h1, h2  neurons
 
     # Construct the MLP
     model = nn.Sequential(
@@ -109,9 +109,7 @@ def run_MLP2():
         nn.Dropout(0.1), #to avoid over-training 
         nn.Linear(h1, h2),
         nn.ReLU(),
-        nn.Linear(h2, h3),
-        nn.ReLU(),
-        nn.Linear(h3, 1),
+        nn.Linear(h2, 1),
         #nn.Sigmoid()  # output prob
     )
 
