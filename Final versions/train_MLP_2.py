@@ -115,9 +115,9 @@ def run_MLP2():
         #nn.Sigmoid()  # output prob
     )
 
-    #print(model)
-    #print("Number of trainable parameters:", sum(p.numel()
-    #      for p in model.parameters() if p.requires_grad))
+    print(model)
+    print("Number of trainable parameters:", sum(p.numel()
+          for p in model.parameters() if p.requires_grad))
 
     loss_function = nn.BCEWithLogitsLoss() #nn.MSELoss() # Mean-squared error
     optimizer = torch.optim.SGD(model.parameters(), lr=1e-3, momentum=0.9) # Stochastic gradient descent, lr=1e-1, learning rate
@@ -233,7 +233,7 @@ def run_MLP2():
     ax1.legend()
     ax2.legend()
     fig.tight_layout()
-    fname = f"plots/loss_acc_{epochs}epochs_BCE.png"
+    fname = f"plots/loss_acc_{epochs}epochs.png"
     fig.savefig(fname)
     print("saved", fname)
 

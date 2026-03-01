@@ -22,7 +22,7 @@ def mass_hist(sel_masses_nn, epochs, eps):
     ax.set_xlabel("Large-R jet mass [GeV]"); ax.set_ylabel("Density")
     ax.set_title("Data: jet mass spectra"); ax.legend(); plt.tight_layout()
     
-    fname = f"plots/Mass_histogram_{epochs}epochs_eps_{eps}_BCE.png"
+    fname = f"plots/Mass_histogram_{epochs}epochs.png"
     fig.savefig(fname)
     print("saved", fname)
 
