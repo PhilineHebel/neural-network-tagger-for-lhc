@@ -117,7 +117,7 @@ def plot_epyslon_S(t, epsilon_S):
     ax.set_ylabel(r"TRP, epsilon_S")
     ax.grid(True)
 
-    fname = f"plots/TRP_vs_thr_new.png"
+    fname = f"plots/TRP_vs_thr.png"
     fig.savefig(fname)
     print("saved", fname)
 

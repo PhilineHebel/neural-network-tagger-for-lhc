@@ -6,18 +6,18 @@ from apply_NN import apply_nn
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--NeuralNetwork", choices=["1", "2"], default="1")
+    parser.add_argument("--NeuralNetwork", choices=["1", "2", "both"], default="1")
     args = parser.parse_args()
 
-    if args.NeuralNetwork == "1":
-        MLP_model1 = run_MLP1()
-        performance1 = run_test_performance(MLP_model1)
-        apply_nn(MLP_model1, performance1)
+    if args.NeuralNetwork in ["1", "both"]:
+        MLP_model = run_MLP1()
+        performance = run_test_performance(MLP_model)
+        apply_nn(MLP_model, performance)
 
-    if args.NeuralNetwork == "2":
-        MLP_model2 = run_MLP2()
-        performance2 = run_test_performance(MLP_model2)
-        apply_nn(MLP_model2, performance2)
+    if args.NeuralNetwork in ["2", "both"]:
+        MLP_model = run_MLP2()
+        performance = run_test_performance(MLP_model)
+        apply_nn(MLP_model, performance)
 
 if __name__ == "__main__":
     main()
