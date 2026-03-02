@@ -17,7 +17,7 @@ When computing each epoch every batch (the group of points being calculated in p
 
 In due time and after enough epoch calculated, every NN will get over-trained. To then train the NN as much as possible before it gets over-trained we use an "early stop" that stops the NN training when we see that the NN guesses on some testing data does not become more accurate while the NN guesses on the training data keeps on getting more accurate.
 
-For the system to be able to account for patterns of non linear functions activation functions are used when calculating the value of each neuron in our hidden layers (the layers between the initial and final layers). Two such activation functions are 'nn.Sigmoid()' and 'nn.ReLU()' where sigmoid makes new neuron values by $$ f(x)_{sig} = 1/(1+e^{-x}) $$ and ReLU has  $f(x)_{ReLU}=0 $ for x<0   and  $f(x)_{ReLU} = x $ for x > 0 
+For the system to be able to account for patterns of non linear functions activation functions are used when calculating the value of each neuron in our hidden layers (the layers between the initial and final layers). Two such activation functions are 'nn.Sigmoid()' and 'nn.ReLU()' where sigmoid makes new neuron values by $$ f(x)_{sig} = 1/(1+e^{-x}) $$ and ReLU has  $$ f(x)_{ReLU}=0 \text{for x<0 and } f(x)_{ReLU} = x \text{for x>0.}$$ 
 
 # TODO how and why we chose / limited the structure of our NN depending on our desieres.
 
